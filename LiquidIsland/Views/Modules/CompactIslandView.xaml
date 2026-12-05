@@ -1,0 +1,96 @@
+<UserControl x:Class="LiquidIsland.Views.Modules.CompactIslandView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:LiquidIsland.Views.Controls"
+             x:Name="CompactRoot"
+             Cursor="Hand">
+    <Grid Margin="14,4">
+        <!-- Default Compact Pill State -->
+        <Grid Visibility="{Binding ActiveEventBanner, Converter={StaticResource InvNullToVis}}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Left Priority Slots: Compact Media Indicator (Artwork + Equalizer/Pause) & Focus Timer -->
+            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                <controls:CompactMediaIndicator DataContext="{Binding Media}"
+                                                Margin="0,0,8,0"
+                                                Visibility="{Binding DataContext.ShowMediaSlot, ElementName=CompactRoot, Converter={StaticResource BoolToVis}}" />
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0"
+                            Visibility="{Binding ShowFocusSlot, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="&#xE916;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                               FontSize="11" Foreground="{DynamicResource GlassAccentBrush}"
+                               VerticalAlignment="Center" Margin="0,0,4,0" />
+                    <TextBlock Text="{Binding FocusCompactText}" FontSize="12" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                </StackPanel>
+            </StackPanel>
+
+            <!-- Center Slot: Clock or Compact Telemetry -->
+            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock Text="{Binding CurrentTimeText}"
+                           FontSize="13" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextPrimaryBrush}"
+                           VerticalAlignment="Center"
+                           Visibility="{Binding ShowClockSlot, Converter={StaticResource BoolToVis}}" />
+
+                <TextBlock Text="{Binding TelemetryCompactText}"
+                           FontSize="11" Margin="8,0,0,0"
+                           Foreground="{DynamicResource TextSecondaryBrush}"
+                           VerticalAlignment="Center"
+                           Visibility="{Binding ShowTelemetrySlot, Converter={StaticResource BoolToVis}}" />
+            </StackPanel>
+
+            <!-- Right Slots: Notification Dot & Battery -->
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <Ellipse Width="7" Height="7" Fill="{DynamicResource GlassAccentBrush}"
+                         Margin="0,0,8,0" VerticalAlignment="Center"
+                         Visibility="{Binding ShowNotificationSlot, Converter={StaticResource BoolToVis}}" />
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center"
+                            Visibility="{Binding ShowBatterySlot, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="&#xE83E;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                               FontSize="11" Foreground="{DynamicResource SuccessBrush}"
+                               VerticalAlignment="Center" Margin="0,0,3,0"
+                               Visibility="{Binding IsCharging, Converter={StaticResource BoolToVis}}" />
+                    <TextBlock Text="{Binding BatteryCompactText}"
+                               FontSize="11.5" FontWeight="Medium"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+
+        <!-- Temporary Event-Peek Banner State (volume, music, charger, low battery, notification, launch) -->
+        <Grid Visibility="{Binding ActiveEventBanner, Converter={StaticResource NullToVis}}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Width="28" Height="28" CornerRadius="14"
+                    Background="{DynamicResource GlassAccentSoftBrush}"
+                    VerticalAlignment="Center" Margin="0,0,10,0">
+                <TextBlock Text="{Binding ActiveEventBanner.Glyph}"
+                           FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                           FontSize="13"
+                           Foreground="{DynamicResource GlassAccentBrush}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock Text="{Binding ActiveEventBanner.Title}"
+                           FontSize="12.5" FontWeight="SemiBold"
+                           TextTrimming="CharacterEllipsis"
+                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                <TextBlock Text="{Binding ActiveEventBanner.Subtitle}"
+                           FontSize="11"
+                           TextTrimming="CharacterEllipsis"
+                           Foreground="{DynamicResource TextSecondaryBrush}" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>

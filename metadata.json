@@ -1,0 +1,6 @@
+{
+  "name": "Liquid Island — Native Windows 11 WPF Solution",
+  "description": "Complete native C# / .NET 8 WPF / Win32 / WinRT / HLSL source repository and ZIP exporter for Liquid Island.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,80 @@
+<UserControl x:Class="LiquidIsland.Views.Controls.LiquidGlassSurface"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             SnapsToDevicePixels="False"
+             UseLayoutRounding="False">
+    <Grid x:Name="RootGrid">
+        <!-- Layered Liquid Glass Host -->
+        <Grid x:Name="GlassVisualLayers">
+            <!-- 1. Base frosted translucency tint -->
+            <Border x:Name="BaseTintBorder"
+                    CornerRadius="{Binding SurfaceCornerRadius, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    Background="{DynamicResource GlassBaseBrush}" />
+
+            <!-- 2. Ambient top-to-bottom depth & volumetric tint -->
+            <Border x:Name="AmbientSheenBorder"
+                    CornerRadius="{Binding SurfaceCornerRadius, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    Background="{DynamicResource GlassAmbientSheenBrush}"
+                    IsHitTestVisible="False" />
+
+            <!-- 3. Cursor-reactive liquid specular caustic reflection -->
+            <Border x:Name="CursorSpecularBorder"
+                    CornerRadius="{Binding SurfaceCornerRadius, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    IsHitTestVisible="False">
+                <Border.Background>
+                    <RadialGradientBrush x:Name="SpecularBrush"
+                                         Center="0.5,0.15"
+                                         GradientOrigin="0.5,0.15"
+                                         RadiusX="0.62"
+                                         RadiusY="0.78">
+                        <GradientStop x:Name="SpecularStopCore" Color="#48F2F9FF" Offset="0.0" />
+                        <GradientStop x:Name="SpecularStopMid" Color="#188AC4FF" Offset="0.48" />
+                        <GradientStop Color="#00FFFFFF" Offset="1.0" />
+                    </RadialGradientBrush>
+                </Border.Background>
+            </Border>
+
+            <!-- 4. Traveling highlight sweep during pill <-> panel morph -->
+            <Border x:Name="MorphSheenBorder"
+                    CornerRadius="{Binding SurfaceCornerRadius, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    Opacity="0"
+                    IsHitTestVisible="False">
+                <Border.Background>
+                    <LinearGradientBrush x:Name="MorphSheenBrush" StartPoint="0,0" EndPoint="1,0.35">
+                        <GradientStop Color="#00FFFFFF" Offset="0.0" />
+                        <GradientStop Color="#00FFFFFF" Offset="0.32" />
+                        <GradientStop Color="#52E8F5FF" Offset="0.50" />
+                        <GradientStop Color="#00FFFFFF" Offset="0.68" />
+                        <GradientStop Color="#00FFFFFF" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
+            </Border>
+
+            <!-- 5. Soft inner shadow bevel for thick glass depth -->
+            <Border x:Name="InnerBevelBorder"
+                    Margin="1.5"
+                    CornerRadius="{Binding SurfaceCornerRadius, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    BorderThickness="1.2"
+                    IsHitTestVisible="False">
+                <Border.BorderBrush>
+                    <LinearGradientBrush StartPoint="0.5,0" EndPoint="0.5,1">
+                        <GradientStop Color="#52FFFFFF" Offset="0.0" />
+                        <GradientStop Color="#0CFFFFFF" Offset="0.35" />
+                        <GradientStop Color="#22000000" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.BorderBrush>
+            </Border>
+
+            <!-- 6. Outer luminous Fresnel rim stroke -->
+            <Border x:Name="OuterRimBorder"
+                    CornerRadius="{Binding SurfaceCornerRadius, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    BorderThickness="1.15"
+                    BorderBrush="{DynamicResource GlassRimBrush}"
+                    IsHitTestVisible="False" />
+        </Grid>
+
+        <!-- Foreground interactive module content -->
+        <ContentPresenter x:Name="InnerContentHost"
+                          Content="{Binding SurfaceContent, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+    </Grid>
+</UserControl>

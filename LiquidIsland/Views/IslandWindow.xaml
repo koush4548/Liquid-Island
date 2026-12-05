@@ -1,0 +1,142 @@
+<Window x:Class="LiquidIsland.Views.IslandWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:LiquidIsland.Views.Controls"
+        xmlns:modules="clr-namespace:LiquidIsland.Views.Modules"
+        Title="Liquid Island"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        Topmost="True"
+        SizeToContent="Manual"
+        MouseEnter="OnIslandMouseEnter"
+        MouseLeave="OnIslandMouseLeave"
+        MouseMove="OnIslandMouseMove"
+        PreviewMouseLeftButtonDown="OnIslandPreviewMouseDown"
+        PreviewMouseLeftButtonUp="OnIslandPreviewMouseUp"
+        KeyDown="OnIslandKeyDown">
+
+    <Grid x:Name="OuterHostGrid" Margin="0">
+        <controls:LiquidGlassSurface x:Name="GlassSurface"
+                                     HorizontalAlignment="Center"
+                                     VerticalAlignment="Top"
+                                     RenderTransformOrigin="0.5,0.0">
+            <controls:LiquidGlassSurface.RenderTransform>
+                <TransformGroup>
+                    <ScaleTransform x:Name="IslandScaleTransform" ScaleX="1" ScaleY="1" />
+                    <TranslateTransform x:Name="IslandTranslateTransform" X="0" Y="0" />
+                </TransformGroup>
+            </controls:LiquidGlassSurface.RenderTransform>
+            <controls:LiquidGlassSurface.SurfaceContent>
+                <Grid>
+                    <!-- COMPACT & EVENT-PEEK MODE -->
+                    <modules:CompactIslandView x:Name="CompactView" DataContext="{Binding}" />
+
+                    <!-- EXPANDED MODE -->
+                    <Grid x:Name="ExpandedContainer" Margin="14,12,14,12" Visibility="Collapsed" ClipToBounds="True">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Top Module Navigation Strip + Hide / Collapse -->
+                        <Grid Grid.Row="0" Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <ScrollViewer Grid.Column="0"
+                                          HorizontalScrollBarVisibility="Auto"
+                                          VerticalScrollBarVisibility="Disabled">
+                                <ItemsControl ItemsSource="{Binding EnabledTabs}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Margin="0,0,4,0"
+                                                    Padding="8,5"
+                                                    Command="{Binding DataContext.SelectModuleCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding Module}"
+                                                    ToolTip="{Binding Label}">
+                                                <Button.Style>
+                                                    <Style TargetType="Button" BasedOn="{StaticResource GlassButtonStyle}">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Value="True">
+                                                                <DataTrigger.Binding>
+                                                                    <MultiBinding Converter="{StaticResource MultiEq}">
+                                                                        <Binding Path="Module" />
+                                                                        <Binding Path="DataContext.ActiveModule" RelativeSource="{RelativeSource AncestorType=Window}" />
+                                                                    </MultiBinding>
+                                                                </DataTrigger.Binding>
+                                                                <Setter Property="Background" Value="{DynamicResource GlassAccentSoftBrush}" />
+                                                                <Setter Property="BorderBrush" Value="{DynamicResource GlassAccentBrush}" />
+                                                                <Setter Property="FontWeight" Value="SemiBold" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Button.Style>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding Glyph}"
+                                                               FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                                               FontSize="12"
+                                                               VerticalAlignment="Center"
+                                                               Margin="0,0,5,0" />
+                                                    <TextBlock Text="{Binding Label}"
+                                                               FontSize="11.5"
+                                                               VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="8,0,0,0">
+                                <Button Style="{StaticResource GlassIconButtonStyle}"
+                                        Content="&#xE7B3;"
+                                        ToolTip="Temporarily hide to tray"
+                                        Command="{Binding TemporaryHideCommand}"
+                                        Margin="0,0,4,0" />
+                                <Button Style="{StaticResource GlassIconButtonStyle}"
+                                        Content="&#xE70E;"
+                                        ToolTip="Collapse to compact pill (Esc)"
+                                        Command="{Binding CollapseCommand}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Active Module Host -->
+                        <Grid Grid.Row="1" ClipToBounds="True">
+                            <modules:LauncherView DataContext="{Binding Launcher}"
+                                                  Visibility="{Binding DataContext.ActiveModule, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource EqToVis}, ConverterParameter=Launcher}" />
+                            <modules:MediaView DataContext="{Binding Media}"
+                                               Visibility="{Binding DataContext.ActiveModule, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource EqToVis}, ConverterParameter=Media}" />
+                            <modules:AudioDisplayView DataContext="{Binding AudioDisplay}"
+                                                      Visibility="{Binding DataContext.ActiveModule, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource EqToVis}, ConverterParameter=AudioDisplay}" />
+                            <modules:NotificationsView DataContext="{Binding Notifications}"
+                                                       Visibility="{Binding DataContext.ActiveModule, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource EqToVis}, ConverterParameter=Notifications}" />
+                            <modules:SystemMonitorView DataContext="{Binding SystemMonitor}"
+                                                       Visibility="{Binding DataContext.ActiveModule, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource EqToVis}, ConverterParameter=SystemMonitor}" />
+                            <modules:FocusTimerView DataContext="{Binding FocusTimer}"
+                                                    Visibility="{Binding DataContext.ActiveModule, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource EqToVis}, ConverterParameter=FocusTimer}" />
+                            <modules:ClipboardView DataContext="{Binding Clipboard}"
+                                                   Visibility="{Binding DataContext.ActiveModule, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource EqToVis}, ConverterParameter=Clipboard}" />
+                            <modules:QuickNotesView DataContext="{Binding QuickNotes}"
+                                                    Visibility="{Binding DataContext.ActiveModule, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource EqToVis}, ConverterParameter=QuickNotes}" />
+                            <modules:QuickSettingsView DataContext="{Binding QuickSettings}"
+                                                       Visibility="{Binding DataContext.ActiveModule, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource EqToVis}, ConverterParameter=QuickSettings}" />
+                            <modules:SettingsView DataContext="{Binding Settings}"
+                                                  Visibility="{Binding DataContext.ActiveModule, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource EqToVis}, ConverterParameter=Settings}" />
+                        </Grid>
+                    </Grid>
+                </Grid>
+            </controls:LiquidGlassSurface.SurfaceContent>
+        </controls:LiquidGlassSurface>
+    </Grid>
+</Window>

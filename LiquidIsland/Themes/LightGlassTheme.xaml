@@ -1,0 +1,40 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Neutral Frosted Light Liquid Glass (crisp translucent white-ice with luminous edges) -->
+    <Color x:Key="GlassBaseColor">#D8EEF4FC</Color>
+    <Color x:Key="GlassUpperTintColor">#80FFFFFF</Color>
+    <Color x:Key="GlassLowerTintColor">#18A8C8F0</Color>
+    <Color x:Key="GlassRimTopColor">#EEFFFFFF</Color>
+    <Color x:Key="GlassRimBottomColor">#5580B4E8</Color>
+    <Color x:Key="GlassInnerShadowColor">#1F1E3148</Color>
+    <Color x:Key="GlassCardColor">#55FFFFFF</Color>
+    <SolidColorBrush x:Key="GlassCardHoverBrush" Color="#88FFFFFF" />
+    <Color x:Key="GlassBorderSubtleColor">#407494B8</Color>
+
+    <Color x:Key="TextPrimaryColor">#121C2B</Color>
+    <Color x:Key="TextSecondaryColor">#384B66</Color>
+    <Color x:Key="TextMutedColor">#627793</Color>
+    <Color x:Key="DangerColor">#DC2626</Color>
+    <Color x:Key="SuccessColor">#059669</Color>
+
+    <SolidColorBrush x:Key="GlassBaseBrush" Color="{StaticResource GlassBaseColor}" />
+    <SolidColorBrush x:Key="GlassCardBrush" Color="{StaticResource GlassCardColor}" />
+    <SolidColorBrush x:Key="GlassBorderSubtleBrush" Color="{StaticResource GlassBorderSubtleColor}" />
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="{StaticResource TextPrimaryColor}" />
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource TextSecondaryColor}" />
+    <SolidColorBrush x:Key="TextMutedBrush" Color="{StaticResource TextMutedColor}" />
+    <SolidColorBrush x:Key="DangerBrush" Color="{StaticResource DangerColor}" />
+    <SolidColorBrush x:Key="SuccessBrush" Color="{StaticResource SuccessColor}" />
+
+    <LinearGradientBrush x:Key="GlassRimBrush" StartPoint="0.1,0" EndPoint="0.9,1">
+        <GradientStop Color="{StaticResource GlassRimTopColor}" Offset="0.0" />
+        <GradientStop Color="#66FFFFFF" Offset="0.45" />
+        <GradientStop Color="{StaticResource GlassRimBottomColor}" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="GlassAmbientSheenBrush" StartPoint="0,0" EndPoint="0.2,1">
+        <GradientStop Color="{StaticResource GlassUpperTintColor}" Offset="0.0" />
+        <GradientStop Color="#20FFFFFF" Offset="0.42" />
+        <GradientStop Color="{StaticResource GlassLowerTintColor}" Offset="1.0" />
+    </LinearGradientBrush>
+</ResourceDictionary>

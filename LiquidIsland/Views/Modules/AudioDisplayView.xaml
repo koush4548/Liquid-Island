@@ -1,0 +1,77 @@
+<UserControl x:Class="LiquidIsland.Views.Modules.AudioDisplayView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel VerticalAlignment="Top">
+        <!-- Real CoreAudio Volume Card -->
+        <Border Style="{StaticResource GlassCardStyle}" Margin="0,0,0,10">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,8">
+                    <TextBlock Text="System Volume" FontSize="13" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                    <Button DockPanel.Dock="Right" Style="{StaticResource GlassButtonStyle}"
+                            Content="Sound Settings" Command="{Binding OpenSoundSettingsCommand}" />
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding VolumePercent, StringFormat='{}{0}%'}"
+                               FontSize="13" FontWeight="SemiBold"
+                               Foreground="{DynamicResource GlassAccentBrush}"
+                               VerticalAlignment="Center" Margin="0,0,10,0" />
+                </DockPanel>
+
+                <Grid IsEnabled="{Binding IsVolumeAvailable}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <Button Grid.Column="0" Style="{StaticResource GlassIconButtonStyle}"
+                            ToolTip="Mute / Unmute" Command="{Binding ToggleMuteCommand}" Margin="0,0,6,0">
+                        <Grid>
+                            <TextBlock Text="&#xE74F;" Visibility="{Binding IsMuted, Converter={StaticResource BoolToVis}}" />
+                            <TextBlock Text="&#xE767;" Visibility="{Binding IsMuted, Converter={StaticResource InvBoolToVis}}" />
+                        </Grid>
+                    </Button>
+
+                    <Button Grid.Column="1" Style="{StaticResource GlassButtonStyle}" Content="−" Width="30"
+                            Command="{Binding VolumeDownCommand}" Margin="0,0,8,0" />
+
+                    <Slider Grid.Column="2" Minimum="0" Maximum="100" Value="{Binding VolumePercent, Mode=TwoWay}"
+                            VerticalAlignment="Center" />
+
+                    <Button Grid.Column="3" Style="{StaticResource GlassButtonStyle}" Content="+" Width="30"
+                            Command="{Binding VolumeUpCommand}" Margin="8,0,0,0" />
+                </Grid>
+
+                <TextBlock Text="No default audio output device detected." FontSize="11"
+                           Foreground="{DynamicResource DangerBrush}" Margin="0,6,0,0"
+                           Visibility="{Binding IsVolumeAvailable, Converter={StaticResource InvBoolToVis}}" />
+            </StackPanel>
+        </Border>
+
+        <!-- Real WMI / DDC-CI Display Brightness Card -->
+        <Border Style="{StaticResource GlassCardStyle}">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,8">
+                    <TextBlock Text="Display Brightness" FontSize="13" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                    <Button DockPanel.Dock="Right" Style="{StaticResource GlassButtonStyle}"
+                            Content="Display Settings" Command="{Binding OpenDisplaySettingsCommand}" />
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding BrightnessPercent, StringFormat='{}{0}%'}"
+                               FontSize="13" FontWeight="SemiBold"
+                               Foreground="{DynamicResource GlassAccentBrush}"
+                               VerticalAlignment="Center" Margin="0,0,10,0"
+                               Visibility="{Binding IsBrightnessSupported, Converter={StaticResource BoolToVis}}" />
+                </DockPanel>
+
+                <Slider Minimum="0" Maximum="100"
+                        Value="{Binding BrightnessPercent, Mode=TwoWay}"
+                        Visibility="{Binding IsBrightnessSupported, Converter={StaticResource BoolToVis}}"
+                        Margin="0,0,0,6" />
+
+                <TextBlock Text="{Binding BrightnessStatusMessage}"
+                           FontSize="11.5" TextWrapping="Wrap"
+                           Foreground="{DynamicResource TextSecondaryBrush}" />
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>
