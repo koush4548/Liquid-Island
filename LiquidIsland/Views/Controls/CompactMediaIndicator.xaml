@@ -1,7 +1,6 @@
 <UserControl x:Class="LiquidIsland.Views.Controls.CompactMediaIndicator"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             x:Name="RootControl">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <UserControl.Resources>
         <Storyboard x:Key="EqualizerStoryboard" RepeatBehavior="Forever">
             <DoubleAnimation Storyboard.TargetName="EqBar1Scale"

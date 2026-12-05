@@ -11,6 +11,15 @@ namespace LiquidIsland;
 
 public partial class App : Application
 {
+    static App()
+    {
+        try
+        {
+            System.Windows.Forms.Application.SetHighDpiMode(System.Windows.Forms.HighDpiMode.PerMonitorV2);
+        }
+        catch { }
+    }
+
     private ServiceProvider? _serviceProvider;
     private ISingleInstanceService? _singleInstance;
     private ITrayIconService? _trayIcon;

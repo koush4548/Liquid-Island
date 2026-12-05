@@ -56,8 +56,17 @@ public sealed class ThemeService : IThemeService
             : "pack://application:,,,/Themes/LightGlassTheme.xaml";
 
         var merged = Application.Current.Resources.MergedDictionaries;
-        if (_activeThemeDict is not null)
-            merged.Remove(_activeThemeDict);
+        for (int i = merged.Count - 1; i >= 0; i--)
+        {
+            var src = merged[i].Source?.OriginalString;
+            if (ReferenceEquals(merged[i], _activeThemeDict) ||
+                (src is not null &&
+                 (src.EndsWith("DarkGlassTheme.xaml", StringComparison.OrdinalIgnoreCase) ||
+                  src.EndsWith("LightGlassTheme.xaml", StringComparison.OrdinalIgnoreCase))))
+            {
+                merged.RemoveAt(i);
+            }
+        }
 
         _activeThemeDict = new ResourceDictionary { Source = new Uri(themeUri, UriKind.Absolute) };
         merged.Insert(0, _activeThemeDict);

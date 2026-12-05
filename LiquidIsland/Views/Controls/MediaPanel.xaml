@@ -1,8 +1,7 @@
 <UserControl x:Class="LiquidIsland.Views.Controls.MediaPanel"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             x:Name="MediaPanelRoot">
-    <Grid>
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid x:Name="MediaPanelGrid">
         <!-- Empty State (real GSMTC sessions only — never fabricated) -->
         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
                     Visibility="{Binding HasSession, Converter={StaticResource InvBoolToVis}}">
@@ -55,7 +54,7 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Button Margin="0,0,6,0" Padding="7,4"
-                                        Command="{Binding DataContext.SelectSessionCommand, ElementName=MediaPanelRoot}"
+                                        Command="{Binding DataContext.SelectSessionCommand, ElementName=MediaPanelGrid}"
                                         CommandParameter="{Binding}">
                                     <Button.Style>
                                         <Style TargetType="Button" BasedOn="{StaticResource GlassButtonStyle}">

@@ -2,9 +2,8 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="clr-namespace:LiquidIsland.Views.Controls"
-             x:Name="CompactRoot"
              Cursor="Hand">
-    <Grid Margin="14,4">
+    <Grid x:Name="CompactContentGrid" Margin="14,4">
         <!-- Default Compact Pill State -->
         <Grid Visibility="{Binding ActiveEventBanner, Converter={StaticResource InvNullToVis}}">
             <Grid.ColumnDefinitions>
@@ -17,7 +16,7 @@
             <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                 <controls:CompactMediaIndicator DataContext="{Binding Media}"
                                                 Margin="0,0,8,0"
-                                                Visibility="{Binding DataContext.ShowMediaSlot, ElementName=CompactRoot, Converter={StaticResource BoolToVis}}" />
+                                                Visibility="{Binding DataContext.ShowMediaSlot, ElementName=CompactContentGrid, Converter={StaticResource BoolToVis}}" />
 
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0"
                             Visibility="{Binding ShowFocusSlot, Converter={StaticResource BoolToVis}}">
