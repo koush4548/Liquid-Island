@@ -1,44 +1,51 @@
-<UserControl x:Class="LiquidIsland.Views.Controls.LiquidGlassSurface"
-             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             SnapsToDevicePixels="False"
-             UseLayoutRounding="False">
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Markup;
+using System.Windows.Media;
+using LiquidIsland.Configuration;
+using LiquidIsland.Helpers;
+
+namespace LiquidIsland.Views.Controls;
+
+public class LiquidGlassSurface : Control
+{
+    public static readonly DependencyProperty SurfaceCornerRadiusProperty =
+        DependencyProperty.Register(nameof(SurfaceCornerRadius), typeof(CornerRadius), typeof(LiquidGlassSurface),
+            new PropertyMetadata(new CornerRadius(20)));
+
+    public static readonly DependencyProperty SurfaceContentProperty =
+        DependencyProperty.Register(nameof(SurfaceContent), typeof(object), typeof(LiquidGlassSurface));
+
+    private const string TemplateXaml = """
+<ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Grid x:Name="RootGrid">
-        <!-- Layered Liquid Glass Host -->
         <Grid x:Name="GlassVisualLayers">
-            <!-- 1. Base frosted translucency tint -->
             <Border x:Name="BaseTintBorder"
-                    CornerRadius="{Binding SurfaceCornerRadius, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    CornerRadius="{Binding SurfaceCornerRadius, RelativeSource={RelativeSource TemplatedParent}}"
                     Background="{DynamicResource GlassBaseBrush}" />
 
-            <!-- 2. Ambient top-to-bottom depth & volumetric tint -->
             <Border x:Name="AmbientSheenBorder"
-                    CornerRadius="{Binding SurfaceCornerRadius, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    CornerRadius="{Binding SurfaceCornerRadius, RelativeSource={RelativeSource TemplatedParent}}"
                     Background="{DynamicResource GlassAmbientSheenBrush}"
                     IsHitTestVisible="False" />
 
-            <!-- 3. Cursor-reactive liquid specular caustic reflection -->
             <Border x:Name="CursorSpecularBorder"
-                    CornerRadius="{Binding SurfaceCornerRadius, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    CornerRadius="{Binding SurfaceCornerRadius, RelativeSource={RelativeSource TemplatedParent}}"
                     IsHitTestVisible="False">
                 <Border.Background>
-                    <RadialGradientBrush x:Name="SpecularBrush"
-                                         Center="0.5,0.15"
-                                         GradientOrigin="0.5,0.15"
-                                         RadiusX="0.62"
-                                         RadiusY="0.78">
-                        <GradientStop x:Name="SpecularStopCore" Color="#48F2F9FF" Offset="0.0" />
-                        <GradientStop x:Name="SpecularStopMid" Color="#188AC4FF" Offset="0.48" />
+                    <RadialGradientBrush x:Name="SpecularBrush" Center="0.5,0.15" GradientOrigin="0.5,0.15"
+                                         RadiusX="0.62" RadiusY="0.78">
+                        <GradientStop Color="#48F2F9FF" Offset="0.0" />
+                        <GradientStop Color="#188AC4FF" Offset="0.48" />
                         <GradientStop Color="#00FFFFFF" Offset="1.0" />
                     </RadialGradientBrush>
                 </Border.Background>
             </Border>
 
-            <!-- 4. Traveling highlight sweep during pill <-> panel morph -->
             <Border x:Name="MorphSheenBorder"
-                    CornerRadius="{Binding SurfaceCornerRadius, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                    Opacity="0"
-                    IsHitTestVisible="False">
+                    CornerRadius="{Binding SurfaceCornerRadius, RelativeSource={RelativeSource TemplatedParent}}"
+                    Opacity="0" IsHitTestVisible="False">
                 <Border.Background>
                     <LinearGradientBrush x:Name="MorphSheenBrush" StartPoint="0,0" EndPoint="1,0.35">
                         <GradientStop Color="#00FFFFFF" Offset="0.0" />
@@ -50,12 +57,9 @@
                 </Border.Background>
             </Border>
 
-            <!-- 5. Soft inner shadow bevel for thick glass depth -->
-            <Border x:Name="InnerBevelBorder"
-                    Margin="1.5"
-                    CornerRadius="{Binding SurfaceCornerRadius, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                    BorderThickness="1.2"
-                    IsHitTestVisible="False">
+            <Border Margin="1.5"
+                    CornerRadius="{Binding SurfaceCornerRadius, RelativeSource={RelativeSource TemplatedParent}}"
+                    BorderThickness="1.2" IsHitTestVisible="False">
                 <Border.BorderBrush>
                     <LinearGradientBrush StartPoint="0.5,0" EndPoint="0.5,1">
                         <GradientStop Color="#52FFFFFF" Offset="0.0" />
@@ -65,16 +69,139 @@
                 </Border.BorderBrush>
             </Border>
 
-            <!-- 6. Outer luminous Fresnel rim stroke -->
-            <Border x:Name="OuterRimBorder"
-                    CornerRadius="{Binding SurfaceCornerRadius, RelativeSource={RelativeSource AncestorType=UserControl}}"
+            <Border CornerRadius="{Binding SurfaceCornerRadius, RelativeSource={RelativeSource TemplatedParent}}"
                     BorderThickness="1.15"
                     BorderBrush="{DynamicResource GlassRimBrush}"
                     IsHitTestVisible="False" />
         </Grid>
 
-        <!-- Foreground interactive module content -->
-        <ContentPresenter x:Name="InnerContentHost"
-                          Content="{Binding SurfaceContent, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+        <ContentPresenter Content="{Binding SurfaceContent, RelativeSource={RelativeSource TemplatedParent}}" />
     </Grid>
-</UserControl>
+</ControlTemplate>
+""";
+
+    private static ControlTemplate? _sharedTemplate;
+
+    private Grid? _visualLayers;
+    private Border? _baseTint;
+    private Border? _ambientSheen;
+    private Border? _cursorSpecular;
+    private Border? _morphSheen;
+    private RadialGradientBrush? _specularBrush;
+    private LinearGradientBrush? _morphSheenBrush;
+
+    private LiquidGlassEffect? _shaderEffect;
+    private bool _shaderPaused = true;
+
+    public CornerRadius SurfaceCornerRadius
+    {
+        get => (CornerRadius)GetValue(SurfaceCornerRadiusProperty);
+        set => SetValue(SurfaceCornerRadiusProperty, value);
+    }
+
+    public object? SurfaceContent
+    {
+        get => GetValue(SurfaceContentProperty);
+        set => SetValue(SurfaceContentProperty, value);
+    }
+
+    public LiquidGlassSurface()
+    {
+        _sharedTemplate ??= (ControlTemplate)XamlReader.Parse(TemplateXaml);
+        Template = _sharedTemplate;
+
+        if (LiquidGlassEffect.IsShaderAvailable)
+        {
+            _shaderEffect = new LiquidGlassEffect();
+        }
+    }
+
+    public override void OnApplyTemplate()
+    {
+        base.OnApplyTemplate();
+        _visualLayers = GetTemplateChild("GlassVisualLayers") as Grid;
+        _baseTint = GetTemplateChild("BaseTintBorder") as Border;
+        _ambientSheen = GetTemplateChild("AmbientSheenBorder") as Border;
+        _cursorSpecular = GetTemplateChild("CursorSpecularBorder") as Border;
+        _morphSheen = GetTemplateChild("MorphSheenBorder") as Border;
+        _specularBrush = GetTemplateChild("SpecularBrush") as RadialGradientBrush
+                         ?? _cursorSpecular?.Background as RadialGradientBrush;
+        _morphSheenBrush = GetTemplateChild("MorphSheenBrush") as LinearGradientBrush
+                           ?? _morphSheen?.Background as LinearGradientBrush;
+    }
+
+    public void ApplyAppearance(AppSettings settings, bool isDarkTheme, bool isActiveOrAnimating)
+    {
+        ApplyTemplate();
+        if (_baseTint is null || _ambientSheen is null || _cursorSpecular is null || _visualLayers is null) return;
+
+        _baseTint.Opacity = Math.Clamp(settings.GlassOpacity, 0.25, 0.98);
+        _ambientSheen.Opacity = Math.Clamp(settings.ReflectionIntensity, 0.0, 1.0);
+        _cursorSpecular.Opacity = settings.ResourceSavingMode
+            ? settings.ReflectionIntensity * 0.35
+            : settings.ReflectionIntensity;
+
+        bool shouldAttachShader = _shaderEffect is not null
+                                  && !settings.ResourceSavingMode
+                                  && settings.AnimationQuality != AnimationQuality.Reduced
+                                  && isActiveOrAnimating;
+
+        if (shouldAttachShader && _shaderEffect is not null)
+        {
+            _shaderEffect.ReflectionIntensity = settings.ReflectionIntensity;
+            _shaderEffect.RefractionStrength = settings.RefractionStrength;
+            _shaderEffect.LightTheme = isDarkTheme ? 0.0 : 1.0;
+
+            try
+            {
+                _shaderEffect.AccentTint = (Color)ColorConverter.ConvertFromString(settings.AccentColorHex);
+            }
+            catch { }
+
+            if (_shaderPaused)
+            {
+                _visualLayers.Effect = _shaderEffect;
+                _shaderPaused = false;
+            }
+        }
+        else if (!_shaderPaused)
+        {
+            // Detach GPU pixel shader when idle/hidden/resource-saving
+            _visualLayers.Effect = null;
+            _shaderPaused = true;
+        }
+    }
+
+    public void UpdateLiquidOpticalUniforms(Point normalizedMouse, double width, double height, double cornerRadius, double sheenPhase, double sheenOpacity)
+    {
+        ApplyTemplate();
+
+        double nx = Math.Clamp(normalizedMouse.X, 0.0, 1.0);
+        double ny = Math.Clamp(normalizedMouse.Y, 0.0, 1.0);
+
+        if (_specularBrush is not null)
+        {
+            _specularBrush.Center = new Point(nx, ny);
+            _specularBrush.GradientOrigin = new Point(nx, ny);
+        }
+
+        if (_morphSheen is not null)
+        {
+            _morphSheen.Opacity = Math.Clamp(sheenOpacity, 0.0, 1.0);
+        }
+
+        if (sheenOpacity > 0.01 && _morphSheenBrush is not null)
+        {
+            _morphSheenBrush.StartPoint = new Point(sheenPhase - 0.55, 0.0);
+            _morphSheenBrush.EndPoint = new Point(sheenPhase + 0.55, 0.45);
+        }
+
+        if (_shaderEffect is not null && !_shaderPaused && height > 1)
+        {
+            _shaderEffect.MousePos = new Point(nx, ny);
+            _shaderEffect.AspectRatio = Math.Max(0.5, width / height);
+            _shaderEffect.CornerRadius = Math.Clamp(cornerRadius / (height * 0.5), 0.05, 1.0);
+            _shaderEffect.SheenPhase = sheenPhase;
+        }
+    }
+}
