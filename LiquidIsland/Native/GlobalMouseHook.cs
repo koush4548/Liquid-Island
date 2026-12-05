@@ -7,7 +7,7 @@ namespace LiquidIsland.Native;
 /// Lightweight WH_MOUSE_LL hook enabled ONLY while the island is expanded
 /// so clicking anywhere outside collapses the panel cleanly with zero idle cost.
 /// </summary>
-public sealed class GlobalMouseHook : IDisposable
+internal sealed class GlobalMouseHook : IDisposable
 {
     private const int WH_MOUSE_LL = 14;
     private const int WM_LBUTTONDOWN = 0x0201;
@@ -40,7 +40,7 @@ public sealed class GlobalMouseHook : IDisposable
     private IntPtr _hookId = IntPtr.Zero;
     private readonly LowLevelMouseProc _proc;
 
-    public event EventHandler<Win32Native.POINT>? MouseDown;
+    internal event EventHandler<Win32Native.POINT>? MouseDown;
 
     public GlobalMouseHook()
     {
